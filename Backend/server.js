@@ -8,7 +8,7 @@
  *     GST      → Format + Indian state-code validation
  *     Drug Lic → Format validation
  *     RazorPay → Order, verify, refund, webhook
- *     PostgreSQL → sellers, products, orders
+ *     PostgreSQL → sellers, products, orders,,,,,,,
  *
  *   ⚠️  All secrets are in .env — nothing hardcoded here.
  * ╚══════════════════════════════════════════════════════════════════╝
