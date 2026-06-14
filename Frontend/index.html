@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedOrder – Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--page-bg);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px}
+    .orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
+    .orb1{width:420px;height:420px;background:radial-gradient(circle,rgba(50,165,57,0.28),transparent 70%);top:-100px;right:-100px;animation:drift 12s ease-in-out infinite alternate}
+    .orb2{width:360px;height:360px;background:radial-gradient(circle,rgba(180,80,0,0.25),transparent 70%);bottom:-80px;left:-80px;animation:drift 16s ease-in-out infinite alternate-reverse}
+    @keyframes drift{from{transform:translate(0,0)}to{transform:translate(30px,20px)}}
+    .wrap{position:relative;z-index:1;width:100%;max-width:400px;text-align:center}
+    .hero{margin-bottom:36px}
+    .logo-pill{display:inline-flex;align-items:center;gap:12px;background:rgba(13,31,30,0.75);border:1px solid rgba(18,168,152,0.25);border-radius:50px;padding:12px 24px;backdrop-filter:blur(12px);margin-bottom:20px}
+    .logo-icon{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--teal),var(--teal-light));display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 0 24px rgba(18,168,152,0.45);animation:float 3.5s ease-in-out infinite}
+    .logo-icon img{width:100%;height:100%;object-fit:cover}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    .logo-text h1{font-family:'Sora',sans-serif;font-size:22px;font-weight:900;color:#fff;letter-spacing:-0.5px}
+    .logo-text p{font-size:11px;color:rgba(255,255,255,0.45);margin-top:2px}
+    .tagline{font-size:13px;color:rgba(255,255,255,0.5)}
+    .cards{display:flex;flex-direction:column;gap:12px}
+    .role-card{display:flex;align-items:center;gap:16px;background:rgba(13,31,30,0.70);border:1px solid rgba(18,168,152,0.20);border-radius:22px;padding:20px 20px;text-decoration:none;backdrop-filter:blur(12px);transition:transform .18s,box-shadow .18s,border-color .18s;animation:rise .5s ease both}
+    .role-card:nth-child(2){animation-delay:.08s}
+    .role-card:nth-child(3){animation-delay:.16s}
+    @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+    .role-card:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(0,0,0,0.4);border-color:rgba(18,168,152,0.4)}
+    .role-card:active{transform:scale(.97)}
+    .role-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+    .ri-seller{background:linear-gradient(135deg,var(--teal),var(--teal-light));box-shadow:0 4px 16px rgba(18,168,152,0.35)}
+    .ri-buyer{background:linear-gradient(135deg,#e8a020,#f5c842);box-shadow:0 4px 16px rgba(232,160,32,0.35)}
+    .ri-admin{background:linear-gradient(135deg,#667eea,#764ba2);box-shadow:0 4px 16px rgba(102,126,234,0.35)}
+    .role-info{text-align:left;flex:1}
+    .role-title{font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:#fff}
+    .role-desc{font-size:12px;color:rgba(255,255,255,0.45);margin-top:3px}
+    .role-arrow{font-size:20px;color:rgba(255,255,255,0.35);flex-shrink:0}
+    .foot{margin-top:28px;font-size:11px;color:rgba(255,255,255,0.3)}
+  </style>
+</head>
+<body>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="wrap">
+    <div class="hero">
+      <div class="logo-pill">
+        <div class="logo-icon"><img src="images/logo.png" alt="MedOrder"></div>
+        <div class="logo-text"><h1>MedOrder</h1><p>atmart.co.in</p></div>
+      </div>
+      <p class="tagline">Choose your role to continue</p>
+    </div>
+    <div class="cards">
+      <a class="role-card" href="login.html?role=seller">
+        <div class="role-icon ri-seller">🏪</div>
+        <div class="role-info"><div class="role-title">Seller</div><div class="role-desc">Manage inventory &amp; incoming orders</div></div>
+        <span class="role-arrow">›</span>
+      </a>
+      <a class="role-card" href="buyer.html">
+        <div class="role-icon ri-buyer">🛒</div>
+        <div class="role-info"><div class="role-title">Buyer</div><div class="role-desc">Browse &amp; place medicine orders</div></div>
+        <span class="role-arrow">›</span>
+      </a>
+      <a class="role-card" href="login.html?role=admin">
+        <div class="role-icon ri-admin">🛡️</div>
+        <div class="role-info"><div class="role-title">Admin</div><div class="role-desc">Manage products, sellers &amp; uploads</div></div>
+        <span class="role-arrow">›</span>
+      </a>
+    </div>
+    <div class="foot">Powered by Manish Tech Services | atmart.co.in</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel – MedOrder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--page-bg);min-height:100vh}
+    .topnav{background:rgba(13,31,30,0.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(18,168,152,0.18);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,0.28)}
+    .nav-brand{display:flex;align-items:center;gap:10px}
+    .nav-logo{width:38px;height:38px;border-radius:11px;overflow:hidden}
+    .nav-logo img{width:100%;height:100%;object-fit:cover}
+    .nav-title{font-family:'Sora',sans-serif;color:#fff;font-size:16px;font-weight:700}
+    .nav-sub{font-size:10px;color:rgba(255,255,255,0.4)}
+    .nav-badge{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-size:10px;font-weight:700;padding:5px 12px;border-radius:20px;letter-spacing:.5px}
+    .main{padding:16px 14px 40px;max-width:600px;margin:0 auto}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    .card{background:rgba(13,31,30,0.75);border:1px solid rgba(18,168,152,0.20);border-radius:22px;padding:22px 20px;margin-bottom:14px;backdrop-filter:blur(12px);box-shadow:0 4px 20px rgba(0,0,0,0.22);animation:fadeUp .4s ease both}
+    .card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.14s}.card:nth-child(4){animation-delay:.20s}
+    .card-header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+    .card-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;background:rgba(18,168,152,0.15)}
+    .card-icon.accent{background:rgba(244,164,53,0.15)}
+    .card-icon.purple{background:rgba(102,126,234,0.15)}
+    .card-title{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:#fff}
+    .ig{margin-bottom:12px}
+    .ig label{display:block;font-size:10.5px;font-weight:700;color:rgba(18,168,152,0.85);text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px}
+    .ig input,.ig select{width:100%;padding:12px 14px;border:1px solid rgba(18,168,152,0.22);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;color:#d6efec;background:rgba(255,255,255,0.05);outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+    .ig input::placeholder{color:rgba(255,255,255,0.22)}
+    .ig input:focus,.ig select:focus{border-color:var(--teal-light);box-shadow:0 0 0 3px rgba(18,168,152,0.14);background:rgba(18,168,152,0.06)}
+    .btn{width:100%;padding:13px;border:none;border-radius:13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .15s,filter .15s;margin-top:4px}
+    .btn:active{transform:scale(.97)}
+    .btn-teal{background:linear-gradient(135deg,var(--teal),var(--teal-light));color:#fff;box-shadow:0 3px 14px rgba(18,168,152,0.3)}
+    .btn-accent{background:linear-gradient(135deg,var(--accent),#f5b958);color:#fff;box-shadow:0 3px 14px rgba(244,164,53,0.3)}
+    .btn:hover{filter:brightness(1.08)}
+    .upload-zone{border:2px dashed rgba(18,168,152,0.3);border-radius:14px;padding:28px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;margin-bottom:12px}
+    .upload-zone:hover{border-color:var(--teal-light);background:rgba(18,168,152,0.06)}
+    .upload-zone input{display:none}
+    .upload-icon{font-size:30px;margin-bottom:10px}
+    .upload-text{font-size:13px;color:rgba(255,255,255,0.35)}
+    .upload-text b{color:var(--teal-light)}
+    #fileName{font-size:12px;color:rgba(255,255,255,0.35);margin-bottom:10px;text-align:center}
+    #results{list-style:none;margin-top:12px}
+    #results li{padding:12px 14px;background:rgba(18,168,152,0.09);border:1px solid rgba(18,168,152,0.15);border-radius:10px;margin-bottom:8px;font-size:14px;color:#d6efec;display:flex;align-items:center;gap:8px;animation:fadeUp .2s ease both}
+    .brand-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid rgba(18,168,152,0.12)}
+    .brand-row img{border-radius:8px}
+    .brand-info h3{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:#fff}
+    .brand-info p{font-size:11px;color:rgba(255,255,255,0.35);margin-top:2px}
+  </style>
+</head>
+<body>
+  <nav class="topnav">
+    <div class="nav-brand">
+      <div class="nav-logo"><img src="images/logo.png" alt="logo"></div>
+      <div><div class="nav-title">Admin Panel</div><div class="nav-sub">atmart.co.in</div></div>
+    </div>
+    <span class="nav-badge">ADMIN</span>
+  </nav>
+
+  <div class="main">
+
+    <div class="card">
+      <div class="card-header"><div class="card-icon">📦</div><span class="card-title">Add Product</span></div>
+      <div class="ig"><label>Product Name</label><input id="productName" placeholder="e.g. Paracetamol 500mg"></div>
+      <div class="ig"><label>Price (₹)</label><input id="productPrice" type="number" placeholder="e.g. 45.00"></div>
+      <button class="btn btn-teal" onclick="addProduct()">＋ Add Product</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-icon accent">🔗</div><span class="card-title">Map Product to Seller</span></div>
+      <div class="ig"><label>Seller ID</label><input id="mapSellerId" placeholder="e.g. 1"></div>
+      <div class="ig"><label>Product Name</label><input id="mapProduct" placeholder="e.g. Paracetamol 500mg"></div>
+      <button class="btn btn-teal" onclick="mapProduct()">🔗 Map Product</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-icon accent">📤</div><span class="card-title">Bulk Upload</span></div>
+      <div class="brand-row">
+        <img src="images/logo.png" width="46" height="46">
+        <div class="brand-info"><h3>Manish Tech Services</h3><p>Upload .xlsx or .csv files to add products</p></div>
+      </div>
+      <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" onchange="showFileName(this)">
+        <div class="upload-icon">📂</div>
+        <p class="upload-text"><b>Tap to choose file</b><br>Supports .xlsx and .csv</p>
+      </div>
+      <p id="fileName"></p>
+      <button class="btn btn-accent" onclick="uploadFile()">⬆ Upload File</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-icon purple">🔍</div><span class="card-title">Search Product</span></div>
+      <div class="ig"><label>Search</label><input id="searchBox" placeholder="Type product name…"></div>
+      <button class="btn btn-teal" onclick="searchProduct()">🔍 Search</button>
+      <ul id="results"></ul>
+    </div>
+
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script>
+    function showFileName(input) {
+      const f = input.files[0];
+      document.getElementById('fileName').textContent = f ? `Selected: ${f.name}` : '';
+    }
+
+    async function addProduct() {
+      const name  = document.getElementById('productName').value;
+      const price = document.getElementById('productPrice').value;
+      if (!name || !price) { alert('Enter product name and price'); return; }
+      try {
+        const res = await fetch(`${API}/add-product`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, price }),
+        });
+        const d = await res.json();
+        alert(d.message);
+        document.getElementById('productName').value  = '';
+        document.getElementById('productPrice').value = '';
+      } catch { alert('Connection error'); }
+    }
+
+    async function mapProduct() {
+      const seller_id    = document.getElementById('mapSellerId').value;
+      const product_name = document.getElementById('mapProduct').value;
+      if (!seller_id || !product_name) { alert('Enter seller ID and product name'); return; }
+      try {
+        const res = await fetch(`${API}/map-product`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ seller_id, product_name, priority: 1 }),
+        });
+        const d = await res.json();
+        alert(d.message);
+      } catch { alert('Connection error'); }
+    }
+
+    async function uploadFile() {
+      const file = document.getElementById('fileInput').files[0];
+      if (!file) { alert('Choose a file first'); return; }
+      const form = new FormData();
+      form.append('file', file);
+      try {
+        const res = await fetch(`${API}/bulk-upload`, { method: 'POST', body: form });
+        const d   = await res.json();
+        alert(d.message);
+      } catch { alert('Connection error'); }
+    }
+
+    async function searchProduct() {
+      const q = document.getElementById('searchBox').value;
+      try {
+        const res  = await fetch(`${API}/search-products?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        const list = document.getElementById('results');
+        list.innerHTML = '';
+        if (!data.length) {
+          list.innerHTML = '<li>No products found.</li>';
+          return;
+        }
+        data.forEach(p => {
+          const li = document.createElement('li');
+          li.innerHTML = `📦 ${p.product_name || p.name} — ₹${p.price || '—'}`;
+          list.appendChild(li);
+        });
+      } catch { alert('Connection error'); }
+    }
+
+    // Allow Enter key to trigger search
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('searchBox').addEventListener('keydown', e => {
+        if (e.key === 'Enter') searchProduct();
+      });
+    });
+  </script>
+</body>
+</html>

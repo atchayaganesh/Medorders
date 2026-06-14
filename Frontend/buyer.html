@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Place Order – MedOrder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--page-bg);min-height:100vh;padding-bottom:130px}
+    .orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+    .orb1{width:400px;height:400px;background:radial-gradient(circle,rgba(50,165,57,0.22),transparent 70%);top:-80px;right:-80px;animation:drift 12s ease-in-out infinite alternate}
+    .orb2{width:350px;height:350px;background:radial-gradient(circle,rgba(180,80,0,0.2),transparent 70%);bottom:-60px;left:-60px;animation:drift 16s ease-in-out infinite alternate-reverse}
+    @keyframes drift{from{transform:translate(0,0)}to{transform:translate(25px,18px)}}
+    .topnav{position:sticky;top:0;z-index:100;background:rgba(13,31,30,0.90);backdrop-filter:blur(16px);border-bottom:1px solid rgba(18,168,152,0.18);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 16px rgba(0,0,0,0.3)}
+    .nav-left{display:flex;align-items:center;gap:10px}
+    .nav-icon{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#0a7b6f,#12a898);display:flex;align-items:center;justify-content:center;font-size:18px}
+    .nav-title{font-family:'Sora',sans-serif;color:#fff;font-size:16px;font-weight:700}
+    .nav-sub{font-size:10px;color:rgba(255,255,255,0.38)}
+    .cart-pill{background:linear-gradient(135deg,#f4a435,#f5b958);color:#fff;font-family:'Sora',sans-serif;font-size:12px;font-weight:800;padding:6px 14px;border-radius:20px}
+    .main{position:relative;z-index:1;padding:14px 14px 0;max-width:520px;margin:0 auto}
+    @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    .card{background:rgba(13,31,30,0.80);border:1px solid rgba(18,168,152,0.22);border-radius:22px;padding:20px 18px;margin-bottom:14px;backdrop-filter:blur(14px);box-shadow:0 4px 22px rgba(0,0,0,0.25);animation:rise .4s ease both}
+    .card:nth-child(1){animation-delay:.04s}.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.12s}.card:nth-child(4){animation-delay:.16s}.card:nth-child(5){animation-delay:.20s}
+    .card-hd{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+    .card-ic{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+    .ic-teal{background:rgba(18,168,152,0.18)}
+    .ic-gold{background:rgba(244,164,53,0.18)}
+    .ic-purple{background:rgba(102,126,234,0.18)}
+    .card-title{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:#fff}
+    .ig{margin-bottom:11px}
+    .ig:last-child{margin-bottom:0}
+    .ig label{display:block;font-size:10px;font-weight:700;color:rgba(18,168,152,0.9);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+    .ig select,.ig input,.ig textarea{width:100%;padding:12px 13px;border:1px solid rgba(18,168,152,0.25);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;color:#d6efec;background:rgba(255,255,255,0.06);outline:none;transition:border-color .2s,background .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+    .ig select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2312a898' d='M6 8L0 0h12z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:36px}
+    .ig select option{background:#0d1f1e;color:#d6efec}
+    .ig select:focus,.ig input:focus,.ig textarea:focus{border-color:#12a898;background:rgba(18,168,152,0.09);box-shadow:0 0 0 3px rgba(18,168,152,0.15)}
+    .ig input::placeholder,.ig textarea::placeholder{color:rgba(255,255,255,0.25)}
+    .ig textarea{resize:vertical;min-height:80px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .dpills{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+    .dpill{flex:1;min-width:100px;padding:10px 8px;border:1px solid rgba(18,168,152,0.22);border-radius:11px;background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.4);font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;text-align:center;transition:all .18s}
+    .dpill.active{border-color:#12a898;background:rgba(18,168,152,0.16);color:#12a898}
+    .dnote{display:none;margin-top:10px}
+    .dnote.show{display:block}
+    .btn{width:100%;padding:13px;border:none;border-radius:13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:transform .15s,filter .15s}
+    .btn:active{transform:scale(.97)}
+    .btn-teal{background:linear-gradient(135deg,#0a7b6f,#12a898);color:#fff;box-shadow:0 3px 14px rgba(18,168,152,0.3)}
+    .btn-teal:hover{filter:brightness(1.07)}
+    .btn-purple{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;box-shadow:0 3px 14px rgba(102,126,234,0.3)}
+    .btn-purple:hover{filter:brightness(1.07)}
+    .cart-wrap{overflow-x:auto}
+    .ctable{width:100%;border-collapse:collapse}
+    .ctable th{text-align:left;font-size:10px;font-weight:700;color:rgba(18,168,152,0.7);text-transform:uppercase;letter-spacing:.5px;padding:0 8px 8px}
+    .ctable td{padding:10px 8px;font-size:13.5px;color:#d6efec}
+    .ctable tbody tr{border-bottom:1px solid rgba(18,168,152,0.1)}
+    .ctable tbody tr:last-child{border-bottom:none}
+    .ctable tbody tr:hover{background:rgba(18,168,152,0.05)}
+    .qty-in{width:70px;padding:5px 7px;border:1px solid rgba(18,168,152,0.22);border-radius:8px;font-size:13px;background:rgba(255,255,255,0.05);color:#d6efec;font-family:'DM Sans',sans-serif;outline:none}
+    .rm-btn{background:rgba(220,38,38,0.14);color:#f87171;border:1px solid rgba(220,38,38,0.22);border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:700}
+    .empty-cart{text-align:center;padding:24px 0;color:rgba(255,255,255,0.3);font-size:13px}
+    .empty-cart .ei{font-size:30px;margin-bottom:8px}
+    .ai-hint{display:flex;align-items:flex-start;gap:8px;background:rgba(244,164,53,0.09);border:1px solid rgba(244,164,53,0.2);border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:12px;color:rgba(244,164,53,0.9);line-height:1.55}
+    .sticky{position:fixed;bottom:0;left:0;right:0;padding:10px 16px 14px;background:rgba(10,24,22,0.95);backdrop-filter:blur(16px);border-top:1px solid rgba(18,168,152,0.18);z-index:90}
+    .btn-submit{width:100%;max-width:460px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:7px;padding:15px;border:none;border-radius:16px;background:linear-gradient(135deg,#f4a435,#f5b958);color:#fff;font-family:'Sora',sans-serif;font-size:15px;font-weight:800;box-shadow:0 4px 18px rgba(244,164,53,0.38);cursor:pointer;transition:transform .15s}
+    .btn-submit:active{transform:scale(.97)}
+    @keyframes cartPop{0%,100%{box-shadow:0 4px 22px rgba(0,0,0,0.25)}50%{box-shadow:0 0 0 4px rgba(18,168,152,0.3)}}
+    .cart-pop{animation:cartPop .7s ease 2}
+  </style>
+</head>
+<body>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <nav class="topnav">
+    <div class="nav-left">
+      <div class="nav-icon">🛒</div>
+      <div><div class="nav-title">Place Order</div><div class="nav-sub">atmart.co.in</div></div>
+    </div>
+    <div class="cart-pill" id="cartBadge">0 items</div>
+  </nav>
+
+  <div class="main">
+
+    <!-- ① BUYER DETAILS -->
+    <div class="card" id="buyerCard">
+      <div class="card-hd"><div class="card-ic ic-teal">👤</div><span class="card-title">Your Details</span></div>
+      <div class="row2">
+        <div class="ig"><label>Your Name / Shop</label><input id="buyerName" placeholder="Ravi Medicals"></div>
+        <div class="ig"><label>Mobile Number ✱</label><input id="buyerPhone" type="tel" placeholder="9876543210"></div>
+      </div>
+    </div>
+
+    <!-- ② SELECT PRODUCTS -->
+    <div class="card">
+      <div class="card-hd"><div class="card-ic ic-teal">🏥</div><span class="card-title">Select Products</span></div>
+      <div class="ig"><label>District</label><select id="districtDD" onchange="onDistrictChange()"><option value="">— Choose a district —</option></select></div>
+      <div class="ig"><label>Seller</label><select id="sellerDD" onchange="onSellerChange()"><option value="">— Choose a seller —</option></select></div>
+      <div class="ig"><label>Product</label><select id="productDD"><option value="">— Choose a product —</option></select></div>
+      <div class="ig"><label>Quantity</label><input id="qtyIn" placeholder="e.g. 2 strips, 1 box"></div>
+      <button class="btn btn-teal" style="margin-top:4px" onclick="addToCart()">＋ Add to Cart</button>
+    </div>
+
+    <!-- ③ DELIVERY OPTION -->
+    <div class="card">
+      <div class="card-hd"><div class="card-ic ic-gold">🚚</div><span class="card-title">Delivery Option</span></div>
+      <p style="font-size:13px;color:rgba(255,255,255,0.38);margin-bottom:10px">How would you like to receive this order?</p>
+      <div class="dpills">
+        <button class="dpill active" onclick="pickDelivery('pickup',this)">🏪 Pickup</button>
+        <button class="dpill" onclick="pickDelivery('delivery',this)">🚚 Home Delivery</button>
+        <button class="dpill" onclick="pickDelivery('urgent',this)">⚡ Urgent</button>
+      </div>
+      <div class="dnote" id="dnoteWrap">
+        <div class="ig"><label>Delivery Address / Note</label><input id="deliveryNote" placeholder="Enter address or special instructions…"></div>
+      </div>
+    </div>
+
+    <!-- ④ CART -->
+    <div class="card" id="cartCard">
+      <div class="card-hd"><div class="card-ic ic-teal">🧺</div><span class="card-title">Cart</span></div>
+      <div class="cart-wrap">
+        <table class="ctable">
+          <thead><tr><th>Product</th><th>Qty</th><th></th></tr></thead>
+          <tbody id="cartBody">
+            <tr><td colspan="3"><div class="empty-cart"><div class="ei">🧺</div>Cart is empty</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ⑤ AI QUICK ORDER -->
+    <div class="card">
+      <div class="card-hd"><div class="card-ic ic-purple">🤖</div><span class="card-title">AI Quick Order</span></div>
+      <div class="ai-hint">💡 Type medicine names &amp; quantities in plain text. AI parses and adds them to your cart above.</div>
+      <div class="ig"><textarea id="aiText" placeholder="Paracetamol 2 strips&#10;Aspirin 1 box&#10;Amoxicillin 500mg 10 tablets"></textarea></div>
+      <button class="btn btn-purple" onclick="parseAI()">🤖 Parse &amp; Add to Cart</button>
+    </div>
+
+  </div>
+
+  <div class="sticky">
+    <button class="btn-submit" onclick="submitOrder()">✅ Submit Order</button>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script>
+    let cart = [], delivery = 'pickup';
+
+    function pickDelivery(type, el) {
+      delivery = type;
+      document.querySelectorAll('.dpill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('dnoteWrap').classList.toggle('show', type !== 'pickup');
+    }
+
+    function updateBadge() {
+      document.getElementById('cartBadge').textContent = cart.length + ' item' + (cart.length === 1 ? '' : 's');
+    }
+
+    function renderCart() {
+      const tb = document.getElementById('cartBody');
+      if (!cart.length) {
+        tb.innerHTML = '<tr><td colspan="3"><div class="empty-cart"><div class="ei">🧺</div>Cart is empty</div></td></tr>';
+        updateBadge(); return;
+      }
+      tb.innerHTML = '';
+      cart.forEach((c, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${c.item}</td><td><input class="qty-in" value="${c.qty}" onchange="cart[${i}].qty=this.value"></td><td><button class="rm-btn" onclick="removeItem(${i})">✕</button></td>`;
+        tb.appendChild(tr);
+      });
+      updateBadge();
+    }
+
+    function removeItem(i) { cart.splice(i, 1); renderCart(); }
+
+    function scrollToCart() {
+      const el = document.getElementById('cartCard');
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.classList.add('cart-pop');
+      setTimeout(() => el.classList.remove('cart-pop'), 1400);
+    }
+
+    function addToCart() {
+      const product = document.getElementById('productDD').value;
+      const qty     = document.getElementById('qtyIn').value.trim();
+      if (!product) { alert('Please select a product first.'); return; }
+      if (!qty)     { alert('Please enter a quantity.'); return; }
+      cart.push({ item: product, qty });
+      renderCart();
+      document.getElementById('productDD').selectedIndex = 0;
+      document.getElementById('qtyIn').value = '';
+      scrollToCart();
+    }
+
+    function parseAI() {
+      const text = document.getElementById('aiText').value.trim();
+      if (!text) { alert('Type your medicine list first.'); return; }
+      const lines = text.split(/\n/).map(l => l.trim()).filter(Boolean);
+      lines.forEach(line => {
+        const m = line.match(/^(.+?)\s+(\d+\s*\w+.*)$/);
+        cart.push(m ? { item: m[1].trim(), qty: m[2].trim() } : { item: line, qty: '1' });
+      });
+      renderCart();
+      document.getElementById('aiText').value = '';
+      scrollToCart();
+    }
+
+    async function submitOrder() {
+      const sellerId    = document.getElementById('sellerDD').value;
+      const buyerName   = document.getElementById('buyerName').value.trim();
+      const buyerPhone  = document.getElementById('buyerPhone').value.trim();
+      const deliveryNote= document.getElementById('deliveryNote').value.trim();
+
+      if (!sellerId)    { alert('Please select a seller.'); return; }
+      if (!cart.length) { alert('Your cart is empty. Add items first.'); return; }
+      if (!buyerPhone)  { alert('Please enter your mobile number.'); return; }
+
+      localStorage.setItem('buyerName',  buyerName);
+      localStorage.setItem('buyerPhone', buyerPhone);
+
+      try {
+        const res = await fetch(`${API}/central-ai-call`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sellerId, name: buyerName, phone: buyerPhone, address: deliveryNote, deliveryOption: delivery, deliveryNote, items: cart }),
+        });
+        const d = await res.json();
+        alert(d.message);
+        if (d.whatsappLink) window.open(d.whatsappLink, '_blank');
+        cart = []; renderCart();
+      } catch { alert('Connection error. Make sure the server is running.'); }
+    }
+
+    async function loadDistricts() {
+      try {
+        const res  = await fetch(`${API}/districts`);
+        const data = await res.json();
+        const dd   = document.getElementById('districtDD');
+        dd.innerHTML = '<option value="">— Choose a district —</option>';
+        if (!data.length) {
+          const opt = document.createElement('option'); opt.value = '__all__'; opt.text = '(Show all sellers)'; dd.appendChild(opt);
+          loadAllSellers();
+        } else {
+          data.forEach(d => { const o = document.createElement('option'); o.value = d; o.text = d; dd.appendChild(o); });
+        }
+      } catch { loadAllSellers(); }
+    }
+
+    async function onDistrictChange() {
+      const district = document.getElementById('districtDD').value;
+      resetSellerDD(); resetProductDD();
+      if (!district || district === '__all__') { loadAllSellers(); return; }
+      try {
+        const res  = await fetch(`${API}/sellers?district=${encodeURIComponent(district)}`);
+        const data = await res.json();
+        const dd   = document.getElementById('sellerDD');
+        dd.innerHTML = '<option value="">— Choose a seller —</option>';
+        if (!data.length) {
+          const o = document.createElement('option'); o.disabled = true; o.text = 'No sellers in this district'; dd.appendChild(o);
+        } else {
+          data.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.text = s.shop_name + (s.village ? ` (${s.village})` : ''); dd.appendChild(o); });
+        }
+      } catch { resetSellerDD(); }
+    }
+
+    async function loadAllSellers() {
+      try {
+        const res  = await fetch(`${API}/sellers`);
+        const data = await res.json();
+        const dd   = document.getElementById('sellerDD');
+        dd.innerHTML = '<option value="">— Choose a seller —</option>';
+        data.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.text = s.shop_name + (s.village ? ` (${s.village})` : ''); dd.appendChild(o); });
+      } catch {}
+    }
+
+    async function onSellerChange() {
+      const sid = document.getElementById('sellerDD').value;
+      resetProductDD();
+      if (!sid) return;
+      try {
+        const res  = await fetch(`${API}/seller-products/${sid}`);
+        const data = await res.json();
+        const dd   = document.getElementById('productDD');
+        dd.innerHTML = '<option value="">— Choose a product —</option>';
+        if (!data.length) {
+          const o = document.createElement('option'); o.disabled = true; o.text = 'No products for this seller'; dd.appendChild(o);
+        } else {
+          data.forEach(p => { const o = document.createElement('option'); o.value = p.product_name; o.text = p.product_name; dd.appendChild(o); });
+        }
+      } catch { resetProductDD(); }
+    }
+
+    function resetSellerDD()  { document.getElementById('sellerDD').innerHTML  = '<option value="">— Choose a seller —</option>'; }
+    function resetProductDD() { document.getElementById('productDD').innerHTML = '<option value="">— Choose a product —</option>'; }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const n = localStorage.getItem('buyerName'), p = localStorage.getItem('buyerPhone');
+      if (n) document.getElementById('buyerName').value  = n;
+      if (p) document.getElementById('buyerPhone').value = p;
+      loadDistricts();
+    });
+  </script>
+</body>
+</html>

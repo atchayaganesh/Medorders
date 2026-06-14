@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Dashboard – MedOrder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--page-bg);min-height:100vh}
+    .topnav{background:rgba(13,31,30,0.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(18,168,152,0.18);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,0.28)}
+    .nav-brand{display:flex;align-items:center;gap:10px}
+    .nav-logo{width:38px;height:38px;border-radius:11px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--teal),var(--teal-light))}
+    .nav-logo img{width:100%;height:100%;object-fit:cover}
+    .nav-title{font-family:'Sora',sans-serif;color:#fff;font-size:16px;font-weight:700}
+    .nav-sub{font-size:10px;color:rgba(255,255,255,0.4)}
+    .new-badge{background:#e53e3e;color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;display:none;animation:pulse 1.5s infinite}
+    .new-badge.show{display:inline-block}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.55}}
+    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px;max-width:600px;margin:0 auto}
+    .stat-card{background:rgba(13,31,30,0.72);border:1px solid rgba(18,168,152,0.18);border-radius:16px;padding:14px 10px;text-align:center;backdrop-filter:blur(10px);animation:fadeUp .4s ease both}
+    .stat-card:nth-child(2){animation-delay:.06s}.stat-card:nth-child(3){animation-delay:.12s}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .stat-icon{font-size:20px;margin-bottom:4px}
+    .stat-val{font-family:'Sora',sans-serif;font-size:22px;font-weight:800;color:var(--teal-light)}
+    .stat-label{font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:.5px}
+    .main{padding:0 14px 40px;max-width:600px;margin:0 auto}
+    .section-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .section-title{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:#fff}
+    .btn-refresh{display:flex;align-items:center;gap:6px;padding:9px 16px;border:none;border-radius:11px;background:linear-gradient(135deg,var(--teal),var(--teal-light));color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(18,168,152,0.28);transition:transform .15s}
+    .btn-refresh:active{transform:scale(.97)}
+    .filter-tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+    .filter-tabs::-webkit-scrollbar{display:none}
+    .ftab{flex-shrink:0;padding:8px 16px;border:1px solid rgba(18,168,152,0.2);border-radius:20px;background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.4);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+    .ftab.active{background:var(--teal);border-color:var(--teal);color:#fff}
+    .orders-list{display:flex;flex-direction:column;gap:12px}
+    .order-card{background:rgba(13,31,30,0.75);border:1px solid rgba(18,168,152,0.18);border-radius:18px;padding:18px;backdrop-filter:blur(10px);box-shadow:0 4px 16px rgba(0,0,0,0.2);animation:fadeUp .35s ease both}
+    .order-card.new-order{border-color:rgba(229,62,62,0.5);box-shadow:0 0 0 2px rgba(229,62,62,0.18)}
+    .order-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+    .order-who{display:flex;align-items:center;gap:10px}
+    .avatar{width:38px;height:38px;border-radius:12px;background:rgba(18,168,152,0.15);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+    .who-name{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:#fff}
+    .who-addr{font-size:11px;color:rgba(255,255,255,0.35);margin-top:2px}
+    .status-tag{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.4px;flex-shrink:0}
+    .st-pending{background:rgba(202,138,4,0.18);color:#fbbf24}
+    .st-ready{background:rgba(22,163,74,0.18);color:#4ade80}
+    .st-cancelled{background:rgba(220,38,38,0.18);color:#f87171}
+    .order-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(18,168,152,0.07);border:1px solid rgba(18,168,152,0.1);border-radius:10px;margin-bottom:8px}
+    .item-name{font-size:14px;color:#d6efec;font-weight:500}
+    .item-qty{font-size:12px;color:rgba(255,255,255,0.4)}
+    .d-tag{display:inline-block;font-size:11px;font-weight:600;padding:3px 8px;border-radius:7px;background:rgba(102,126,234,0.18);color:#a5b4fc;margin-top:4px}
+    .order-actions{display:flex;gap:8px;margin-top:12px}
+    .act-btn{flex:1;padding:11px;border:none;border-radius:11px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s}
+    .act-btn:active{transform:scale(.97)}
+    .act-ready{background:rgba(22,163,74,0.18);color:#4ade80;border:1px solid rgba(22,163,74,0.25)}
+    .act-cancel{background:rgba(220,38,38,0.15);color:#f87171;border:1px solid rgba(220,38,38,0.2)}
+    .empty-state{text-align:center;padding:48px 20px;background:rgba(13,31,30,0.6);border:1px solid rgba(18,168,152,0.15);border-radius:20px;backdrop-filter:blur(10px)}
+    .empty-icon{font-size:44px;margin-bottom:12px}
+    .empty-title{font-family:'Sora',sans-serif;font-size:16px;color:rgba(255,255,255,0.5)}
+    .empty-sub{font-size:13px;color:rgba(255,255,255,0.25);margin-top:4px}
+    .divider{display:flex;align-items:center;gap:10px;margin:22px 0 16px}
+    .divider hr{flex:1;border:none;border-top:1px solid rgba(18,168,152,0.18)}
+    .divider span{font-size:11px;color:rgba(255,255,255,0.3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+    .form-card{background:rgba(13,31,30,0.75);border:1px solid rgba(18,168,152,0.18);border-radius:20px;padding:20px;backdrop-filter:blur(10px);margin-bottom:20px}
+    .form-card-title{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:#fff;margin-bottom:14px}
+    .ig{margin-bottom:11px}
+    .ig label{display:block;font-size:10.5px;font-weight:700;color:rgba(18,168,152,0.85);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}
+    .ig select,.ig input,.ig textarea{width:100%;padding:11px 12px;border:1px solid rgba(18,168,152,0.22);border-radius:11px;font-family:'DM Sans',sans-serif;font-size:14px;color:#d6efec;background:rgba(255,255,255,0.05);outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none}
+    .ig select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2312a898' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+    .ig select option{background:#0d1f1e;color:#d6efec}
+    .ig select:focus,.ig input:focus,.ig textarea:focus{border-color:var(--teal-light);background:rgba(18,168,152,0.07)}
+    .ig input::placeholder,.ig textarea::placeholder{color:rgba(255,255,255,0.22)}
+    .ig textarea{resize:vertical;min-height:70px}
+    .btn-add{width:100%;padding:11px;border:none;border-radius:11px;background:linear-gradient(135deg,var(--teal),var(--teal-light));color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px;transition:filter .15s}
+    .btn-add:hover{filter:brightness(1.08)}
+    .btn-place{width:100%;padding:13px;border:none;border-radius:13px;background:linear-gradient(135deg,var(--accent),#f5b958);color:#fff;font-family:'Sora',sans-serif;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 3px 14px rgba(244,164,53,0.3);transition:transform .15s}
+    .btn-place:active{transform:scale(.97)}
+    .s-cart-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+    .s-cart-row input{flex:1;padding:8px 10px;border:1px solid rgba(18,168,152,0.2);border-radius:9px;font-size:13px;background:rgba(255,255,255,0.04);color:#d6efec;font-family:'DM Sans',sans-serif}
+    .rm-btn{background:rgba(220,38,38,0.15);color:#f87171;border:1px solid rgba(220,38,38,0.2);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:13px}
+  </style>
+</head>
+<body>
+  <nav class="topnav">
+    <div class="nav-brand">
+      <div class="nav-logo"><img src="images/logo.png" alt="logo"></div>
+      <div><div class="nav-title">Seller Dashboard</div><div class="nav-sub">atmart.co.in</div></div>
+    </div>
+    <span class="new-badge" id="newBadge">🔔 New Orders</span>
+  </nav>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-val" id="statTotal">—</div><div class="stat-label">Total</div></div>
+    <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-val" id="statPending">—</div><div class="stat-label">Pending</div></div>
+    <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-val" id="statReady">—</div><div class="stat-label">Ready</div></div>
+  </div>
+
+  <div class="main">
+    <div class="section-bar">
+      <span class="section-title">📥 Incoming Orders</span>
+      <button class="btn-refresh" onclick="loadOrders()">🔄 Refresh</button>
+    </div>
+    <div class="filter-tabs">
+      <button class="ftab active" onclick="filterOrders('all',this)">All</button>
+      <button class="ftab" onclick="filterOrders('pending',this)">Pending</button>
+      <button class="ftab" onclick="filterOrders('ready',this)">Ready</button>
+      <button class="ftab" onclick="filterOrders('cancelled',this)">Cancelled</button>
+    </div>
+    <div class="orders-list" id="ordersList">
+      <div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No orders yet</div><div class="empty-sub">Tap Refresh to load orders</div></div>
+    </div>
+
+    <div class="divider"><hr><span>Place Order to Another Seller</span><hr></div>
+
+    <div class="form-card">
+      <div class="form-card-title">🏪 Order from a Seller</div>
+      <div class="ig"><label>District</label><select id="sDistrict" onchange="sLoadSellers()"><option value="">— Choose district —</option></select></div>
+      <div class="ig"><label>Seller</label><select id="sSeller" onchange="sLoadProducts()"><option value="">— Choose a seller —</option></select></div>
+      <div class="ig"><label>Product</label><select id="sProduct"><option value="">— Choose a product —</option></select></div>
+      <div class="ig"><label>Quantity</label><input id="sQty" placeholder="e.g. 2 strips"></div>
+      <button class="btn-add" onclick="sAddToCart()">＋ Add to Cart</button>
+      <div id="sCartList"></div>
+      <div class="ig" style="margin-top:8px"><label>Delivery Option</label><select id="sDelivery"><option value="pickup">🏪 Pickup</option><option value="delivery">🚚 Home Delivery</option><option value="urgent">⚡ Urgent Delivery</option></select></div>
+      <div class="ig"><label>Note / Address</label><textarea id="sNote" placeholder="Delivery address or special instructions…"></textarea></div>
+      <button class="btn-place" onclick="sSubmitOrder()">📤 Place Order to Seller</button>
+    </div>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script>
+    let allOrders = [], activeFilter = 'all', knownIds = new Set(), sCart = [];
+    const sellerId = localStorage.getItem('sellerId') || 1;
+
+    async function loadOrders() {
+      try {
+        const res  = await fetch(`${API}/orders/${sellerId}`);
+        const data = await res.json();
+        allOrders  = data;
+        let nc = 0;
+        data.forEach(o => { if (!knownIds.has(o.id) && o.status === 'pending') nc++; knownIds.add(o.id); });
+        const badge = document.getElementById('newBadge');
+        if (nc > 0) {
+          badge.textContent = `🔔 ${nc} New Order${nc > 1 ? 's' : ''}`;
+          badge.classList.add('show');
+          setTimeout(() => badge.classList.remove('show'), 8000);
+        }
+        document.getElementById('statTotal').textContent   = data.length;
+        document.getElementById('statPending').textContent = data.filter(o => o.status === 'pending').length;
+        document.getElementById('statReady').textContent   = data.filter(o => o.status === 'ready').length;
+        renderOrders(activeFilter);
+      } catch (e) { console.error(e); }
+    }
+
+    function filterOrders(s, el) {
+      activeFilter = s;
+      document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      renderOrders(s);
+    }
+
+    function renderOrders(f) {
+      const list = document.getElementById('ordersList');
+      const rows = f === 'all' ? allOrders : allOrders.filter(o => o.status === f);
+      if (!rows.length) {
+        list.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No orders</div><div class="empty-sub">Nothing here yet</div></div>';
+        return;
+      }
+      list.innerHTML = '';
+      rows.forEach(o => {
+        const dtag = o.delivery_option ? `<div class="d-tag">📦 ${o.delivery_option}</div>` : '';
+        const card = document.createElement('div');
+        card.className = 'order-card' + (o.status === 'pending' ? ' new-order' : '');
+        card.innerHTML = `
+          <div class="order-top">
+            <div class="order-who">
+              <div class="avatar">🧑</div>
+              <div><div class="who-name">${o.phone || '—'}</div><div class="who-addr">${o.address || '—'}</div>${dtag}</div>
+            </div>
+            <span class="status-tag st-${o.status}">${o.status}</span>
+          </div>
+          <div class="order-item"><span class="item-name">${o.item}</span><span class="item-qty">× ${o.quantity}</span></div>
+          <div class="order-actions">
+            <button class="act-btn act-ready"  onclick="updateStatus(${o.id},'ready')">✅ Ready</button>
+            <button class="act-btn act-cancel" onclick="updateStatus(${o.id},'cancelled')">❌ Cancel</button>
+          </div>`;
+        list.appendChild(card);
+      });
+    }
+
+    async function updateStatus(id, status) {
+      await fetch(`${API}/orders/update`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId: id, status }),
+      });
+      loadOrders();
+    }
+
+    async function sLoadDistricts() {
+      try {
+        const res  = await fetch(`${API}/districts`);
+        const data = await res.json();
+        const dd   = document.getElementById('sDistrict');
+        data.forEach(d => { const o = document.createElement('option'); o.value = d; o.text = d; dd.appendChild(o); });
+      } catch {}
+    }
+
+    async function sLoadSellers() {
+      const d  = document.getElementById('sDistrict').value;
+      const dd = document.getElementById('sSeller');
+      dd.innerHTML = '<option value="">— Choose a seller —</option>';
+      document.getElementById('sProduct').innerHTML = '<option value="">— Choose a product —</option>';
+      if (!d) return;
+      try {
+        const res  = await fetch(`${API}/sellers?district=${encodeURIComponent(d)}`);
+        const data = await res.json();
+        data.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.text = `${s.shop_name} (${s.village || ''})`; dd.appendChild(o); });
+      } catch {}
+    }
+
+    async function sLoadProducts() {
+      const sid = document.getElementById('sSeller').value;
+      if (!sid) return;
+      try {
+        const res  = await fetch(`${API}/seller-products/${sid}`);
+        const data = await res.json();
+        const dd   = document.getElementById('sProduct');
+        dd.innerHTML = '<option value="">— Choose a product —</option>';
+        data.forEach(p => { const o = document.createElement('option'); o.value = p.product_name; o.text = p.product_name; dd.appendChild(o); });
+      } catch {}
+    }
+
+    function sAddToCart() {
+      const p = document.getElementById('sProduct').value, q = document.getElementById('sQty').value;
+      if (!p || !q) { alert('Select product and quantity'); return; }
+      sCart.push({ item: p, qty: q });
+      sRenderCart();
+      document.getElementById('sQty').value = '';
+    }
+
+    function sRenderCart() {
+      const wrap = document.getElementById('sCartList');
+      if (!sCart.length) { wrap.innerHTML = ''; return; }
+      wrap.innerHTML = sCart.map((c, i) =>
+        `<div class="s-cart-row"><input value="${c.item} × ${c.qty}" readonly><button class="rm-btn" onclick="sRemove(${i})">❌</button></div>`
+      ).join('');
+    }
+
+    function sRemove(i) { sCart.splice(i, 1); sRenderCart(); }
+
+    async function sSubmitOrder() {
+      const tid = document.getElementById('sSeller').value;
+      if (!tid || !sCart.length) { alert('Select a seller and add items'); return; }
+      const deliveryOption = document.getElementById('sDelivery').value;
+      const deliveryNote   = document.getElementById('sNote').value;
+      const myName  = localStorage.getItem('sellerName')  || 'Seller';
+      const myPhone = localStorage.getItem('sellerPhone') || '';
+      try {
+        const res = await fetch(`${API}/central-ai-call`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sellerId: tid, name: myName, phone: myPhone, address: deliveryNote || '', deliveryOption, deliveryNote, items: sCart }),
+        });
+        const d = await res.json();
+        alert(d.message);
+        if (d.whatsappLink) window.open(d.whatsappLink, '_blank');
+        sCart = []; sRenderCart();
+      } catch { alert('Connection error'); }
+    }
+
+    loadOrders();
+    sLoadDistricts();
+    setInterval(loadOrders, 60000); // auto-refresh every 60s
+  </script>
+</body>
+</html>

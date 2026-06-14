@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedOrder – Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--page-bg);min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+    .orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
+    .orb1{width:420px;height:420px;background:radial-gradient(circle,rgba(50,165,57,0.25),transparent 70%);top:-100px;right:-100px;animation:drift 12s ease-in-out infinite alternate}
+    .orb2{width:360px;height:360px;background:radial-gradient(circle,rgba(180,80,0,0.22),transparent 70%);bottom:-80px;left:-80px;animation:drift 16s ease-in-out infinite alternate-reverse}
+    @keyframes drift{from{transform:translate(0,0)}to{transform:translate(30px,20px)}}
+    .wrap{position:relative;z-index:1;width:100%;max-width:420px}
+    .brand{text-align:center;margin-bottom:24px}
+    .brand-pill{display:inline-flex;align-items:center;gap:12px;background:rgba(13,31,30,0.75);border:1px solid rgba(18,168,152,0.25);border-radius:50px;padding:10px 22px;backdrop-filter:blur(12px)}
+    .brand-icon{width:40px;height:40px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,var(--teal),var(--teal-light));display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(18,168,152,0.4);animation:float 3.5s ease-in-out infinite}
+    .brand-icon img{width:100%;height:100%;object-fit:cover}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    .brand-name{font-family:'Sora',sans-serif;font-size:20px;font-weight:900;color:#fff}
+    .brand-sub{font-size:11px;color:rgba(255,255,255,0.4)}
+    .card{background:rgba(13,31,30,0.78);border:1px solid rgba(18,168,152,0.22);border-radius:28px;padding:32px 26px 28px;backdrop-filter:blur(14px);box-shadow:0 24px 64px rgba(0,0,0,0.45);animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+    @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+    .mode-switch{display:flex;background:rgba(255,255,255,0.05);border:1px solid rgba(18,168,152,0.15);border-radius:14px;padding:4px;margin-bottom:26px}
+    .mode-btn{flex:1;padding:11px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;color:rgba(255,255,255,0.4);cursor:pointer;border-radius:11px;transition:all .22s ease}
+    .mode-btn.active{background:linear-gradient(135deg,var(--teal),var(--teal-light));color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(18,168,152,0.35)}
+    .ch{margin-bottom:22px}
+    .ch h2{font-family:'Sora',sans-serif;font-size:21px;font-weight:800;color:#fff}
+    .ch p{font-size:13px;color:rgba(255,255,255,0.4);margin-top:4px}
+    .role-tabs{display:flex;gap:8px;margin-bottom:22px}
+    .role-tab{flex:1;padding:10px 6px;border:1px solid rgba(18,168,152,0.2);background:rgba(255,255,255,0.04);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;color:rgba(255,255,255,0.4);cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:5px}
+    .role-tab.active{border-color:var(--teal-light);background:rgba(18,168,152,0.12);color:var(--teal-light)}
+    .fields{display:flex;flex-direction:column;gap:14px}
+    .field label{display:block;font-size:10.5px;font-weight:700;color:rgba(18,168,152,0.8);text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px}
+    .field-wrap{position:relative}
+    .fi{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;z-index:1}
+    .field input,.field select{width:100%;padding:13px 14px 13px 42px;background:rgba(255,255,255,0.05);border:1px solid rgba(18,168,152,0.2);border-radius:13px;font-family:'DM Sans',sans-serif;font-size:14px;color:#d6efec;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+    .field input::placeholder{color:rgba(255,255,255,0.22)}
+    .field select option{background:#0d1f1e;color:#d6efec}
+    .field input:focus,.field select:focus{border-color:var(--teal-light);background:rgba(18,168,152,0.07);box-shadow:0 0 0 3px rgba(18,168,152,0.14)}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .field-btn-wrap{position:relative}
+    .field-btn-wrap input{padding-right:94px}
+    .ibtn{position:absolute;right:7px;top:50%;transform:translateY(-50%);padding:7px 12px;background:linear-gradient(135deg,var(--teal),var(--teal-light));color:#fff;border:none;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:filter .15s}
+    .ibtn:hover{filter:brightness(1.1)}
+    .ibtn:disabled{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.3);cursor:default}
+    .ibtn.ok{background:linear-gradient(135deg,#1a7a4a,#22a862)}
+    .otp-row{display:none;gap:8px;align-items:flex-end}
+    .otp-row.show{display:flex}
+    .otp-row .field{flex:1;margin:0}
+    .btn-votp{flex-shrink:0;padding:13px 16px;background:linear-gradient(135deg,var(--teal),var(--teal-light));color:#fff;border:none;border-radius:13px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+    .chip{display:none;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#22c97a;background:rgba(34,201,122,0.1);border:1px solid rgba(34,201,122,0.25);border-radius:8px;padding:7px 12px}
+    .chip.show{display:flex}
+    .resend{font-size:12px;color:rgba(255,255,255,0.35);display:none}
+    .resend.show{display:block}
+    .resend a{color:var(--teal-light);cursor:pointer;font-weight:600}
+    .resend a.off{color:rgba(255,255,255,0.25);pointer-events:none}
+    .divider{display:flex;align-items:center;gap:10px;margin:4px 0}
+    .divider hr{flex:1;border:none;border-top:1px solid rgba(18,168,152,0.15)}
+    .divider span{font-size:11px;color:rgba(255,255,255,0.25)}
+    .opt{font-size:9.5px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:4px;padding:1px 5px;margin-left:5px;text-transform:uppercase;letter-spacing:.4px;color:rgba(255,255,255,0.3);vertical-align:middle}
+    .dl-note{font-size:11.5px;color:rgba(255,200,80,0.85);background:rgba(255,200,80,0.07);border:1px solid rgba(255,200,80,0.2);border-radius:8px;padding:8px 12px}
+    .verify-status{font-size:11.5px;margin-top:5px;padding:5px 10px;border-radius:7px;display:none}
+    .verify-status.ok{display:block;color:#22c97a;background:rgba(34,201,122,0.08);border:1px solid rgba(34,201,122,0.2)}
+    .verify-status.err{display:block;color:#f87171;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2)}
+    .btn-cta{width:100%;padding:16px;background:linear-gradient(135deg,var(--teal),var(--teal-light));color:#fff;border:none;border-radius:16px;font-family:'Sora',sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.3px;box-shadow:0 6px 24px rgba(18,168,152,0.35);transition:transform .15s,filter .15s;margin-top:8px}
+    .btn-cta:hover{filter:brightness(1.08)}
+    .btn-cta:active{transform:scale(.97)}
+    .cf{text-align:center;margin-top:16px;font-size:12.5px;color:rgba(255,255,255,0.35)}
+    .cf a{color:var(--teal-light);font-weight:700;cursor:pointer}
+    .panel{display:none}
+    .panel.active{display:block}
+    #toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(13,31,30,0.92);border:1px solid rgba(18,168,152,0.3);color:#d6efec;padding:12px 22px;border-radius:50px;font-size:13px;box-shadow:0 8px 32px rgba(0,0,0,0.4);opacity:0;transition:all .3s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:999;white-space:nowrap}
+    #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    #toast.err{border-color:rgba(220,38,38,0.5);color:#f87171}
+    #toast.ok{border-color:rgba(18,168,152,0.5);color:var(--teal-light)}
+  </style>
+</head>
+<body>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-pill">
+        <div class="brand-icon"><img src="images/logo.png" alt="logo"></div>
+        <div><div class="brand-name">MedOrder</div><div class="brand-sub">atmart.co.in</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="mode-switch">
+        <button class="mode-btn active" onclick="setMode('login',this)">Sign In</button>
+        <button class="mode-btn" onclick="setMode('signup',this)">Create Account</button>
+      </div>
+
+      <!-- ── LOGIN ── -->
+      <div class="panel active" id="pLogin">
+        <div class="ch"><h2>@MART Welcomes You 👋</h2><p>Sign in to manage your orders &amp; inventory</p></div>
+        <div class="role-tabs" id="loginRoleTabs">
+          <button class="role-tab active" onclick="setRole('seller',this)"><span>🏪</span> Seller</button>
+          <button class="role-tab" onclick="setRole('buyer',this)"><span>🛒</span> Buyer</button>
+        </div>
+        <div class="fields">
+          <div class="field"><label>Mobile Number</label><div class="field-wrap"><span class="fi">📱</span><input id="lPhone" type="tel" placeholder="+91 94869 94840"></div></div>
+          <div class="field"><label>Password</label><div class="field-wrap"><span class="fi">🔒</span><input id="lPass" type="password" placeholder="Your password"></div></div>
+        </div>
+        <button class="btn-cta" onclick="login()">Sign In →</button>
+        <p class="cf">No account? <a onclick="switchTo('signup')">Create one</a></p>
+      </div>
+
+      <!-- ── SIGNUP ── -->
+      <div class="panel" id="pSignup">
+        <div class="ch"><h2>Manish Tech Services ✨</h2><p>Create your free account in seconds</p></div>
+        <div class="fields">
+
+          <div class="field">
+            <label>Store / Business Name</label>
+            <div class="field-wrap"><span class="fi">🏥</span><input id="sName" placeholder="Elango Medicals…"></div>
+          </div>
+
+          <!-- Mobile + OTP -->
+          <div class="field">
+            <label>Mobile Number</label>
+            <div class="field-btn-wrap field-wrap">
+              <span class="fi">📱</span>
+              <input id="sPhone" type="tel" placeholder="+91 94869 94840">
+              <button class="ibtn" id="btnOtp" onclick="sendOtp()">Send OTP</button>
+            </div>
+          </div>
+          <div class="resend" id="resendRow">Didn't get it? <a id="resendLink" onclick="resendOtp()">Resend</a> <span id="resendTimer"></span></div>
+          <div class="otp-row" id="otpRow">
+            <div class="field">
+              <label>Enter OTP</label>
+              <div class="field-wrap"><span class="fi">🔑</span><input id="sOtp" type="number" placeholder="6-digit OTP"></div>
+            </div>
+            <button class="btn-votp" onclick="verifyOtp()">Verify</button>
+          </div>
+          <div class="chip" id="chipVerified">✅ Mobile Verified</div>
+
+          <div class="field">
+            <label>Password</label>
+            <div class="field-wrap"><span class="fi">🔒</span><input id="sPass" type="password" placeholder="Create a strong password"></div>
+          </div>
+
+          <div class="row2">
+            <div class="field"><label>District</label><div class="field-wrap"><span class="fi">📍</span><input id="sDistrict" placeholder="Tenkasi"></div></div>
+            <div class="field"><label>Village / Area</label><div class="field-wrap"><span class="fi">🏘️</span><input id="sVillage" placeholder="Alangulam"></div></div>
+          </div>
+
+          <div class="divider"><hr><span>GST / Drug License (Sellers: enter at least one)</span><hr></div>
+          <div class="dl-note">💡 GST only, Drug License only, or both. Buyers may skip both.</div>
+
+          <!-- GST -->
+          <div class="field">
+            <label>GST No.<span class="opt">Optional</span></label>
+            <div class="field-btn-wrap field-wrap">
+              <span class="fi">🧾</span>
+              <input id="sGst" placeholder="33AAAAA0000A1Z5" style="text-transform:uppercase">
+              <button class="ibtn" id="btnGst" onclick="verifyGst()">Verify</button>
+            </div>
+            <div class="verify-status" id="gstStatus"></div>
+          </div>
+
+          <!-- Drug License -->
+          <div class="field">
+            <label>Drug License No.<span class="opt">Optional</span></label>
+            <div class="field-btn-wrap field-wrap">
+              <span class="fi">📋</span>
+              <input id="sDrug" placeholder="TN/DRUGS/R/1/2020/12345" style="text-transform:uppercase">
+              <button class="ibtn" id="btnDl" onclick="verifyDl()">Verify</button>
+            </div>
+            <div class="verify-status" id="dlStatus"></div>
+          </div>
+
+          <div class="field">
+            <label>Account Type</label>
+            <div class="field-wrap">
+              <span class="fi">👤</span>
+              <select id="sRole">
+                <option value="buyer">🛒  Buyer – I want to order medicines</option>
+                <option value="seller">🏪  Seller – I supply medicines</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+        <button class="btn-cta" onclick="signup()">Create Account →</button>
+        <p class="cf">Have an account? <a onclick="switchTo('login')">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <script src="js/api-config.js"></script>
+  <script>
+    let currentRole = 'seller', phoneOk = false, gstOk = false, dlOk = false, resendTimer;
+
+    // Pre-select role from URL ?role=buyer
+    const urlRole = new URLSearchParams(location.search).get('role');
+    if (urlRole) {
+      currentRole = urlRole;
+      document.querySelectorAll('#loginRoleTabs .role-tab').forEach(t =>
+        t.classList.toggle('active', t.textContent.toLowerCase().includes(urlRole))
+      );
+    }
+
+    function setMode(m, el) {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('pLogin').classList.toggle('active', m === 'login');
+      document.getElementById('pSignup').classList.toggle('active', m === 'signup');
+    }
+    function switchTo(m) { document.querySelectorAll('.mode-btn')[m === 'login' ? 0 : 1].click(); }
+    function setRole(r, el) {
+      currentRole = r;
+      document.querySelectorAll('#loginRoleTabs .role-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    let tTimer;
+    function toast(msg, type = '') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'show ' + (type === 'error' ? 'err' : type === 'success' ? 'ok' : '');
+      clearTimeout(tTimer);
+      tTimer = setTimeout(() => t.className = '', 3400);
+    }
+
+    // ── Send OTP (2Factor) ────────────────────────────────────────────────────
+    async function sendOtp() {
+      const p = document.getElementById('sPhone').value.trim();
+      if (!p) { toast('Enter mobile number first', 'error'); return; }
+      const btn = document.getElementById('btnOtp');
+      btn.disabled = true; btn.textContent = '…';
+      document.getElementById('otpRow').classList.add('show');
+      document.getElementById('resendRow').classList.add('show');
+      try {
+        const res = await fetch(`${API}/send-otp`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: p }),
+        });
+        const d = await res.json();
+        if (d.success) {
+          toast(`OTP sent to ${p} ✅`, 'success');
+          btn.textContent = 'Sent ✓';
+          startTimer(30);
+        } else {
+          toast(d.message || 'Failed to send OTP', 'error');
+          btn.disabled = false; btn.textContent = 'Send OTP';
+        }
+      } catch {
+        toast('Connection error. Server running?', 'error');
+        btn.disabled = false; btn.textContent = 'Send OTP';
+      }
+    }
+
+    function resendOtp() {
+      const btn = document.getElementById('btnOtp');
+      btn.disabled = false; btn.textContent = 'Send OTP';
+      sendOtp();
+    }
+
+    function startTimer(s) {
+      clearInterval(resendTimer);
+      const link = document.getElementById('resendLink'), tmr = document.getElementById('resendTimer');
+      link.classList.add('off');
+      let sec = s; tmr.textContent = `(${sec}s)`;
+      resendTimer = setInterval(() => {
+        sec--;
+        tmr.textContent = sec > 0 ? `(${sec}s)` : '';
+        if (sec <= 0) { clearInterval(resendTimer); link.classList.remove('off'); }
+      }, 1000);
+    }
+
+    // ── Verify OTP (2Factor) ──────────────────────────────────────────────────
+    async function verifyOtp() {
+      const p = document.getElementById('sPhone').value.trim();
+      const otp = document.getElementById('sOtp').value.trim();
+      if (!otp) { toast('Enter OTP first', 'error'); return; }
+      try {
+        const res = await fetch(`${API}/verify-otp`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: p, otp }),
+        });
+        const d = await res.json();
+        if (d.success) {
+          phoneOk = true;
+          document.getElementById('otpRow').classList.remove('show');
+          document.getElementById('resendRow').classList.remove('show');
+          document.getElementById('chipVerified').classList.add('show');
+          document.getElementById('sPhone').disabled = true;
+          document.getElementById('btnOtp').style.display = 'none';
+          toast('Mobile verified ✅', 'success');
+        } else {
+          toast(d.message || 'Wrong OTP. Try again.', 'error');
+        }
+      } catch { toast('Connection error', 'error'); }
+    }
+
+    // ── GST Verify ────────────────────────────────────────────────────────────
+    async function verifyGst() {
+      const gst = document.getElementById('sGst').value.trim().toUpperCase();
+      const st  = document.getElementById('gstStatus');
+      if (!gst) { toast('Enter GST number first', 'error'); return; }
+      const btn = document.getElementById('btnGst');
+      btn.disabled = true; btn.textContent = '…';
+      try {
+        const res = await fetch(`${API}/verify-gst`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gst }),
+        });
+        const d = await res.json();
+        if (d.success) {
+          gstOk = true; btn.textContent = '✓ Verified'; btn.classList.add('ok');
+          st.className = 'verify-status ok';
+          st.textContent = `✅ GST verified — ${d.state} (${d.stateCode})`;
+          toast('GST verified ✅', 'success');
+        } else {
+          st.className = 'verify-status err';
+          st.textContent = '❌ ' + (d.message || 'Invalid GST') + (d.hint ? ' | ' + d.hint : '');
+          toast(d.message || 'Invalid GST', 'error');
+          btn.disabled = false; btn.textContent = 'Verify';
+        }
+      } catch { toast('Connection error', 'error'); btn.disabled = false; btn.textContent = 'Verify'; }
+    }
+
+    // ── Drug License Verify ───────────────────────────────────────────────────
+    async function verifyDl() {
+      const dl = document.getElementById('sDrug').value.trim().toUpperCase();
+      const st = document.getElementById('dlStatus');
+      if (!dl) { toast('Enter Drug License number first', 'error'); return; }
+      const btn = document.getElementById('btnDl');
+      btn.disabled = true; btn.textContent = '…';
+      try {
+        const res = await fetch(`${API}/verify-dl`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dl }),
+        });
+        const d = await res.json();
+        if (d.success) {
+          dlOk = true; btn.textContent = '✓ Verified'; btn.classList.add('ok');
+          st.className = 'verify-status ok';
+          st.textContent = `✅ ${d.message}`;
+          toast('Drug License verified ✅', 'success');
+        } else {
+          st.className = 'verify-status err';
+          st.textContent = '❌ ' + (d.message || 'Invalid format') + (d.hint ? ' | ' + d.hint : '');
+          toast(d.message || 'Invalid Drug License', 'error');
+          btn.disabled = false; btn.textContent = 'Verify';
+        }
+      } catch { toast('Connection error', 'error'); btn.disabled = false; btn.textContent = 'Verify'; }
+    }
+
+    // ── Login ─────────────────────────────────────────────────────────────────
+    async function login() {
+      const phone = document.getElementById('lPhone').value.trim();
+      const password = document.getElementById('lPass').value;
+      if (!phone || !password) { toast('Fill all fields', 'error'); return; }
+      try {
+        const res = await fetch(`${API}/login`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, password, role: currentRole }),
+        });
+        const d = await res.json();
+        if (d.success) {
+          localStorage.setItem('sellerId',    d.seller?.id    || '');
+          localStorage.setItem('sellerName',  d.seller?.name  || '');
+          localStorage.setItem('sellerPhone', d.seller?.phone || phone);
+          localStorage.setItem('sellerRole',  d.seller?.role  || currentRole);
+          const map = { seller: 'seller.html', buyer: 'buyer.html', admin: 'admin.html' };
+          window.location.href = map[currentRole] || 'seller.html';
+        } else {
+          toast(d.message || 'Invalid credentials', 'error');
+        }
+      } catch { toast('Connection error. Server running?', 'error'); }
+    }
+
+    // ── Signup ────────────────────────────────────────────────────────────────
+    async function signup() {
+      const name     = document.getElementById('sName').value.trim();
+      const phone    = document.getElementById('sPhone').value.trim();
+      const password = document.getElementById('sPass').value;
+      const district = document.getElementById('sDistrict').value.trim();
+      const village  = document.getElementById('sVillage').value.trim();
+      const gst      = document.getElementById('sGst').value.trim().toUpperCase();
+      const drug     = document.getElementById('sDrug').value.trim().toUpperCase();
+      const role     = document.getElementById('sRole').value;
+
+      if (!name || !phone || !password || !district || !village) {
+        toast('Please fill all required fields', 'error'); return;
+      }
+      if (!phoneOk) { toast('Please verify your mobile number first', 'error'); return; }
+      if (role === 'seller' && !gst && !drug) {
+        toast('Sellers must enter GST or Drug License (or both)', 'error'); return;
+      }
+      if (gst  && !gstOk) { toast('Please verify your GST number first', 'error'); return; }
+      if (drug && !dlOk)  { toast('Please verify your Drug License first', 'error'); return; }
+
+      try {
+        const res = await fetch(`${API}/signup`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone, password, district, village, gst, drug, role }),
+        });
+        const d = await res.json();
+        if (d.success) {
+          toast('Account created! Sign in now ✅', 'success');
+          setTimeout(() => switchTo('login'), 1500);
+        } else {
+          toast(d.message || 'Signup failed', 'error');
+        }
+      } catch { toast('Connection error', 'error'); }
+    }
+  </script>
+</body>
+</html>
